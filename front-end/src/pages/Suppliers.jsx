@@ -14,7 +14,7 @@ import {
   X
 } from "lucide-react";
 
-import { useProducts } from "../context/ProductContext.jsx";
+import { useProducts } from "../context/productContext.jsx";
 
 function Suppliers() {
   const {

@@ -8,7 +8,7 @@ import {
   Trash2
 } from "lucide-react";
 
-import { useProducts } from "../context/ProductContext.jsx";
+import { useProducts } from "../context/productContext.jsx";
 
 import AddProduct from "../forms/AddProduct";
 import EditProduct from "../forms/EditProduct";
