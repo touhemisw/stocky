@@ -34,5 +34,10 @@ db.query("SELECT NOW()")
     });
   })
   .catch((error) => {
-    console.error("Database connection failed:", error.message);
+    console.error("Database connection failed!");
+    console.error("Error code:", error.code);
+    console.error("Error message:", error.message);
+    console.error("Error detail:", error.detail);
+    process.exit(1);
   });
+
