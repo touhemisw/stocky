@@ -1,5 +1,4 @@
-
-const API_URL = "http://localhost:5000/api/products";
+const API_URL = "https://stocky-backend-yeem.onrender.com/api/products";
 
 // GET ALL PRODUCTS
 export const getProducts = async () => {

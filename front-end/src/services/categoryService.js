@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:5000/api/categories";
+const API_URL = "https://stocky-backend-yeem.onrender.com/api/categories";
 
 // GET ALL CATEGORIES
 export const getCategories = async () => {
