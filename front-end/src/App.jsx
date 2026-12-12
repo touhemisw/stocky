@@ -1,16 +1,16 @@
 
 import { Routes, Route } from "react-router-dom";
 
-import Sidebar from "./components/Sidebar";
-import Header from "./components/Header";
+import Sidebar from "./components/SideBar.jsx";
+import Header from "./components/Header.jsx";
 
-import Dashboard from "./pages/Dashboard";
-import Products from "./pages/Products";
-import Categories from "./pages/Categories";
-import Suppliers from "./pages/Suppliers";
-import Sales from "./pages/Sales";
-import Reports from "./pages/Reports";
-import Settings from "./pages/Settings";
+import Dashboard from "./pages/Dashboard.jsx";
+import Products from "./pages/Products.jsx";
+import Categories from "./pages/Categories.jsx";
+import Suppliers from "./pages/Suppliers.jsx";
+import Sales from "./pages/Sales.jsx";
+import Reports from "./pages/Reports.jsx";
+import Settings from "./pages/Settings.jsx";
 
 import "./App.css";
 
