@@ -7,7 +7,7 @@ import {
   AlertTriangle
 } from "lucide-react";
 
-import { useProducts } from "../context/ProductContext";
+import { useProducts } from "../context/ProductContext.jsx";
 
 function Reports() {
   const { products, sales, categories } = useProducts();

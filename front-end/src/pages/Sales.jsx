@@ -8,7 +8,7 @@ import {
   DollarSign
 } from "lucide-react";
 
-import { useProducts } from "../context/ProductContext";
+import { useProducts } from "../context/ProductContext.jsx";
 
 function Sales() {
   const { products, sales, addSale } = useProducts();

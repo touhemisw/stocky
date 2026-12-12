@@ -8,7 +8,7 @@ import {
   Package
 } from "lucide-react";
 
-import { useProducts } from "../context/ProductContext";
+import { useProducts } from "../context/ProductContext.jsx";
 
 function Categories() {
   const {
