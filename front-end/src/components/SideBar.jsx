@@ -19,6 +19,7 @@ function Sidebar() {
   const close = () => setOpen(false);
 
   return (
+    
     <aside className={`sidebar ${open ? "open" : ""}`}>
       <div className="logo">
         <Warehouse size={24} />
@@ -53,6 +54,7 @@ function Sidebar() {
           </NavLink>
         </div>
       </div>
+      {open && <div className="backdrop" onClick={() => setOpen(false)} />}
     </aside>
   );
 }
