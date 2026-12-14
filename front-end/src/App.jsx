@@ -1,4 +1,4 @@
-
+import { useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 
 import Sidebar from "./components/SideBar.jsx";
@@ -17,8 +17,25 @@ import "./App.css";
 
 function App() {
   const { loading, error } = useProducts();
+  useEffect(() => {
+  const label = () =>
+    document.querySelectorAll("table").forEach((table) => {
+      const heads = [...table.querySelectorAll("th")].map((th) => th.textContent);
+      table.querySelectorAll("tbody tr").forEach((row) =>
+        [...row.children].forEach((cell, i) => {
+          cell.dataset.label = cell.colSpan > 1 ? "" : heads[i];
+        })
+      );
+    });
+    label();
+    const observer = new MutationObserver(label);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+
 
   return (
+
     <div className="app-container">
       <Sidebar />
 
