@@ -18,6 +18,21 @@
   overflow-y: auto;
 }
 
+/* Sidebar fixe + menu mobile */
+.menu { display: flex; flex-direction: column; flex: 1; }
+.menu-toggle { display: none; }
+
+@media (max-width: 600px) {
+  .app-container { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; max-height: 100dvh; padding: 12px 16px; z-index: 100; }
+  .logo { margin-bottom: 0; }
+  .logo h2 { display: block; }
+  .menu-toggle { display: flex; margin-left: auto; padding: 8px; background: none; border: 0; color: #fff; cursor: pointer; }
+  .menu { flex: none; max-height: 0; overflow: hidden; visibility: hidden; transition: max-height .3s ease, visibility .3s; }
+  .sidebar.open .menu { max-height: 500px; visibility: visible; }
+  .sidebar nav { margin-top: 12px; }
+  .nav-link, .nav-link:not(.active) { display: flex; justify-content: flex-start; font-size: 16px; }
+}
 
 
 .logo {

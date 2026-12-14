@@ -1,64 +1,57 @@
-
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
-
 import {
-  LayoutDashboard,
-  Package,
-  Tags,
-  Truck,
-  ShoppingCart,
-  BarChart3,
-  Settings,
-  Warehouse
+  LayoutDashboard, Package, Tags, Truck, ShoppingCart,
+  BarChart3, Settings, Warehouse, Menu, X
 } from "lucide-react";
 
+const links = [
+  ["/", "Dashboard", LayoutDashboard],
+  ["/products", "Products", Package],
+  ["/categories", "Categories", Tags],
+  ["/suppliers", "Suppliers", Truck],
+  ["/sales", "Sales", ShoppingCart],
+  ["/reports", "Reports", BarChart3]
+];
+
 function Sidebar() {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${open ? "open" : ""}`}>
       <div className="logo">
         <Warehouse size={24} />
         <h2>Stocky</h2>
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-label="Menu"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X size={24} /> : <Menu size={24} />}
+        </button>
       </div>
 
-      <p className="menu-title">Menu</p>
+      <div className="menu">
+        <p className="menu-title">Menu</p>
 
-      <nav>
-        <NavLink to="/" end className="nav-link">
-          <LayoutDashboard size={20} />
-          Dashboard
-        </NavLink>
+        <nav>
+          {links.map(([to, label, Icon]) => (
+            <NavLink key={to} to={to} end={to === "/"} className="nav-link" onClick={close}>
+              <Icon size={20} />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
 
-        <NavLink to="/products" className="nav-link">
-          <Package size={20} />
-          Products
-        </NavLink>
-
-        <NavLink to="/categories" className="nav-link">
-          <Tags size={20} />
-          Categories
-        </NavLink>
-
-        <NavLink to="/suppliers" className="nav-link">
-          <Truck size={20} />
-          Suppliers
-        </NavLink>
-
-        <NavLink to="/sales" className="nav-link">
-          <ShoppingCart size={20} />
-          Sales
-        </NavLink>
-
-        <NavLink to="/reports" className="nav-link">
-          <BarChart3 size={20} />
-          Reports
-        </NavLink>
-      </nav>
-
-      <div className="sidebar-bottom">
-        <NavLink to="/settings" className="nav-link">
-          <Settings size={20} />
-          Settings
-        </NavLink>
+        <div className="sidebar-bottom">
+          <NavLink to="/settings" className="nav-link" onClick={close}>
+            <Settings size={20} />
+            Settings
+          </NavLink>
+        </div>
       </div>
     </aside>
   );
