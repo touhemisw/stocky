@@ -752,6 +752,16 @@ table, .stat-info h2 { font-variant-numeric: tabular-nums; }
 .menu { display: flex; flex-direction: column; flex: 1; }
 .menu-toggle, .backdrop { display: none; }
 
+.main-content .lucide { width: 18px; height: 18px; }
+
+@media (max-width: 600px) {
+  .menu, .sidebar.open .menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; overflow: visible; }
+  .sidebar nav, .sidebar-bottom { display: contents; }
+  .nav-link { min-width: 0; padding: 8px 4px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-card { padding: 12px; }
+}
+
 /* ===== Telephone ===== */
 @media (max-width: 600px) {
   .app-container { flex-direction: column; }
