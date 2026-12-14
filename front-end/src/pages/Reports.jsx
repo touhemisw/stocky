@@ -1,12 +1,6 @@
 
-import {
-  BarChart3,
-  Package,
-  DollarSign,
-  ShoppingCart,
-  AlertTriangle
-} from "lucide-react";
 
+import { stockStatus } from "../stockStatus.js";
 import { useProducts } from "../context/productContext.jsx";
 
 function Reports() {
@@ -29,23 +23,19 @@ function Reports() {
   const stats = [
     {
       title: "Total Products",
-      value: products.length,
-      icon: Package
+      value: products.length
     },
     {
       title: "Total Revenue",
-      value: `$${revenue.toFixed(2)}`,
-      icon: DollarSign
+      value: `$${revenue.toFixed(2)}`
     },
     {
       title: "Items Sold",
-      value: itemsSold,
-      icon: ShoppingCart
+      value: itemsSold
     },
     {
       title: "Low Stock Items",
-      value: lowStock.length,
-      icon: AlertTriangle
+      value: lowStock.length
     }
   ];
 
@@ -53,17 +43,12 @@ function Reports() {
     <main className="dashboard">
       <div className="stats-grid">
         {stats.map((item) => {
-          const Icon = item.icon;
 
           return (
             <div className="stat-card" key={item.title}>
               <div className="stat-info">
                 <p>{item.title}</p>
                 <h2>{item.value}</h2>
-              </div>
-
-              <div className="stat-icon">
-                <Icon size={24} />
               </div>
             </div>
           );
@@ -81,7 +66,7 @@ function Reports() {
         <div className="report-list">
           {categories.map((category) => {
             const categoryProducts = products.filter(
-              (product) => product.category === category
+              (product) => product.category === category.name
             );
 
             const quantity = categoryProducts.reduce(
@@ -90,9 +75,9 @@ function Reports() {
             );
 
             return (
-              <div className="report-item" key={category}>
+              <div className="report-item" key={category.id}>
                 <div>
-                  <h3>{category}</h3>
+                  <h3>{category.name}</h3>
                   <p>{categoryProducts.length} products</p>
                 </div>
 
@@ -127,11 +112,11 @@ function Reports() {
                 lowStock.map((product) => (
                   <tr key={product.id}>
                     <td className="product-name">{product.name}</td>
-                    <td>{product.sku}</td>
+                    <td><span className="sku">{product.sku}</span></td>
                     <td>{product.stock}</td>
                     <td>
-                      <span className="status low-stock">
-                        Low Stock
+                      <span className={`status ${stockStatus(product.stock).tone}`}>
+                        {stockStatus(product.stock).label}
                       </span>
                     </td>
                   </tr>

@@ -38,7 +38,7 @@ function Categories() {
     const success = await addCategory(categoryName);
 
     if (success) {
-      setMessage("Category added successfully!");
+      setMessage("Category added successfully");
       setMessageType("success");
       setCategoryName("");
     } else {
@@ -60,7 +60,7 @@ function Categories() {
     const success = await deleteCategory(category.id);
 
     if (success) {
-      setMessage("Category deleted successfully!");
+      setMessage("Category deleted successfully");
       setMessageType("success");
     } else {
       setMessage(

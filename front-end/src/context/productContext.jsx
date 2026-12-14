@@ -317,7 +317,7 @@ export function ProductProvider({ children }) {
 
       return {
         success: true,
-        message: "Sale recorded successfully."
+        message: "Sale recorded successfully"
       };
     } catch (err) {
       return {

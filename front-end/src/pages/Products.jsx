@@ -8,6 +8,7 @@ import {
   Trash2
 } from "lucide-react";
 
+import { stockStatus } from "../stockStatus.js";
 import { useProducts } from "../context/productContext.jsx";
 
 import AddProduct from "../forms/AddProduct";
@@ -119,26 +120,14 @@ function Products() {
                       {product.name}
                     </td>
 
-                    <td>{product.sku}</td>
+                    <td><span className="sku">{product.sku}</span></td>
                     <td>{product.category}</td>
                     <td>{product.stock}</td>
                     <td>${product.price.toFixed(2)}</td>
 
                     <td>
-                      <span
-                        className={`status ${
-                          product.stock <= 5
-                            ? "out-stock"
-                            : product.stock <= 10
-                            ? "low-stock"
-                            : "in-stock"
-                        }`}
-                      >
-                        {product.stock <= 5
-                          ? "Low Stock"
-                          : product.stock <= 10
-                          ? "Warning"
-                          : "In Stock"}
+                      <span className={`status ${stockStatus(product.stock).tone}`}>
+                        {stockStatus(product.stock).label}
                       </span>
                     </td>
 

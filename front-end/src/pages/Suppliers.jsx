@@ -7,9 +7,6 @@ import {
   Search,
   Pencil,
   Trash2,
-  Mail,
-  Phone,
-  MapPin,
   Package,
   X
 } from "lucide-react";
@@ -122,8 +119,8 @@ function Suppliers() {
       if (success) {
         setMessage(
           editingSupplier
-            ? "Supplier updated successfully."
-            : "Supplier added successfully."
+            ? "Supplier updated successfully"
+            : "Supplier added successfully"
         );
 
         setMessageType("success");
@@ -155,7 +152,7 @@ function Suppliers() {
       return;
     }
 
-    setMessage("Supplier deleted successfully.");
+    setMessage("Supplier deleted successfully");
     setMessageType("success");
   };
 
@@ -169,10 +166,6 @@ function Suppliers() {
             <p>Total Suppliers</p>
             <h2>{suppliers.length}</h2>
           </div>
-
-          <div className="stat-icon">
-            <Truck size={24} />
-          </div>
         </div>
 
         <div className="stat-card">
@@ -181,10 +174,6 @@ function Suppliers() {
             <h2>
               {products.filter((product) => product.supplierId).length}
             </h2>
-          </div>
-
-          <div className="stat-icon">
-            <Package size={24} />
           </div>
         </div>
       </div>
@@ -246,24 +235,16 @@ function Suppliers() {
               {filteredSuppliers.length > 0 ? (
                 filteredSuppliers.map((supplier) => (
                   <tr key={supplier.id}>
-                    <td className="product-name">
-                      <Truck size={17} />
-                      {" "}{supplier.name}
+                    <td className="product-name"> {supplier.name}
                     </td>
 
-                    <td>
-                      <Mail size={15} />
-                      {" "}{supplier.email}
+                    <td> {supplier.email}
                     </td>
 
-                    <td>
-                      <Phone size={15} />
-                      {" "}{supplier.phone}
+                    <td> {supplier.phone}
                     </td>
 
-                    <td>
-                      <MapPin size={15} />
-                      {" "}{supplier.address}
+                    <td> {supplier.address}
                     </td>
 
                     <td>

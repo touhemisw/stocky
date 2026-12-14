@@ -1,5 +1,5 @@
 
-import { Search, Bell, User } from "lucide-react";
+import { User } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
 function Header() {
@@ -7,32 +7,25 @@ function Header() {
 
   const pageTitles = {
     "/": {
-      title: "Dashboard",
-      description: "Welcome back! Here's your inventory overview."
+      title: "Dashboard"
     },
     "/products": {
-      title: "Products",
-      description: "Manage and monitor your products."
+      title: "Products"
     },
     "/categories": {
-      title: "Categories",
-      description: "Organize your product categories."
+      title: "Categories"
     },
     "/suppliers": {
-      title: "Suppliers",
-      description: "Manage your suppliers."
+      title: "Suppliers"
     },
     "/sales": {
-      title: "Sales",
-      description: "Track and manage your sales."
+      title: "Sales"
     },
     "/reports": {
-      title: "Reports",
-      description: "Analyze your inventory performance."
+      title: "Reports"
     },
     "/settings": {
-      title: "Settings",
-      description: "Manage your application settings."
+      title: "Settings"
     }
   };
 
@@ -42,18 +35,9 @@ function Header() {
     <header className="header">
       <div>
         <h2>{currentPage.title}</h2>
-        <p>{currentPage.description}</p>
       </div>
 
       <div className="header-right">
-        <div className="search-box">
-          <Search size={18} />
-          <input type="text" placeholder="Search anything..." />
-        </div>
-
-        <button className="icon-button" type="button">
-          <Bell size={20} />
-        </button>
 
         <div className="profile">
           <User size={20} />

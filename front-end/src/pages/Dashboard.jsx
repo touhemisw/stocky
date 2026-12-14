@@ -1,11 +1,6 @@
 
-import {
-  Package,
-  ShoppingCart,
-  AlertTriangle,
-  DollarSign
-} from "lucide-react";
 
+import { stockStatus } from "../stockStatus.js";
 import { useProducts } from "../context/productContext.jsx";
 
 function Dashboard() {
@@ -23,23 +18,19 @@ function Dashboard() {
   const stats = [
     {
       title: "Total Products",
-      value: products.length,
-      icon: Package
+      value: products.length
     },
     {
       title: "Total Sales",
-      value: sales.length,
-      icon: ShoppingCart
+      value: sales.length
     },
     {
       title: "Low Stock",
-      value: lowStock,
-      icon: AlertTriangle
+      value: lowStock
     },
     {
       title: "Revenue",
-      value: `$${totalRevenue.toFixed(2)}`,
-      icon: DollarSign
+      value: `$${totalRevenue.toFixed(2)}`
     }
   ];
 
@@ -49,7 +40,6 @@ function Dashboard() {
     <main className="dashboard">
       <div className="stats-grid">
         {stats.map((item) => {
-          const Icon = item.icon;
 
           return (
             <div className="stat-card" key={item.title}>
@@ -57,14 +47,35 @@ function Dashboard() {
                 <p>{item.title}</p>
                 <h2>{item.value}</h2>
               </div>
-
-              <div className="stat-icon">
-                <Icon size={24} />
-              </div>
             </div>
           );
         })}
       </div>
+
+      <section className="products-section">
+        <div className="section-header">
+          <h2>To restock</h2>
+        </div>
+        {lowStock === 0 ? (
+          <p className="muted">No product needs restocking</p>
+        ) : (
+          <ul className="restock">
+            {products
+              .filter((p) => p.stock <= 10)
+              .sort((a, b) => a.stock - b.stock)
+              .map((p) => (
+                <li key={p.id}>
+                  <span className="sku">{p.sku}</span>
+                  <span>{p.name}</span>
+                  <span className={`gauge ${stockStatus(p.stock).tone}`}>
+                    <i style={{ width: `${p.stock * 10}%` }} />
+                  </span>
+                  <span>{p.stock} left</span>
+                </li>
+              ))}
+          </ul>
+        )}
+      </section>
 
       <section className="products-section">
         <div className="section-header">
@@ -95,26 +106,14 @@ function Dashboard() {
                       {product.name}
                     </td>
 
-                    <td>{product.sku}</td>
+                    <td><span className="sku">{product.sku}</span></td>
                     <td>{product.category}</td>
                     <td>{product.stock}</td>
                     <td>${Number(product.price).toFixed(2)}</td>
 
                     <td>
-                      <span
-                        className={`status ${
-                          product.stock <= 5
-                            ? "out-stock"
-                            : product.stock <= 10
-                            ? "low-stock"
-                            : "in-stock"
-                        }`}
-                      >
-                        {product.stock <= 5
-                          ? "Low Stock"
-                          : product.stock <= 10
-                          ? "Warning"
-                          : "In Stock"}
+                      <span className={`status ${stockStatus(product.stock).tone}`}>
+                        {stockStatus(product.stock).label}
                       </span>
                     </td>
                   </tr>

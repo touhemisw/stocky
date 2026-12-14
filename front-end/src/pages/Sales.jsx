@@ -2,10 +2,7 @@
 import { useState } from "react";
 
 import {
-  ShoppingCart,
-  Plus,
-  Package,
-  DollarSign
+  Plus
 } from "lucide-react";
 
 import { useProducts } from "../context/productContext.jsx";
@@ -63,9 +60,6 @@ function Sales() {
             <p>Total Sales</p>
             <h2>{sales.length}</h2>
           </div>
-          <div className="stat-icon">
-            <ShoppingCart size={24} />
-          </div>
         </div>
 
         <div className="stat-card">
@@ -73,18 +67,12 @@ function Sales() {
             <p>Items Sold</p>
             <h2>{totalItemsSold}</h2>
           </div>
-          <div className="stat-icon">
-            <Package size={24} />
-          </div>
         </div>
 
         <div className="stat-card">
           <div className="stat-info">
             <p>Sales Revenue</p>
             <h2>${totalRevenue.toFixed(2)}</h2>
-          </div>
-          <div className="stat-icon">
-            <DollarSign size={24} />
           </div>
         </div>
       </div>

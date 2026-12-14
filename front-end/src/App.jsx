@@ -12,9 +12,12 @@ import Sales from "./pages/Sales.jsx";
 import Reports from "./pages/Reports.jsx";
 import Settings from "./pages/Settings.jsx";
 
+import { useProducts } from "./context/productContext.jsx";
 import "./App.css";
 
 function App() {
+  const { loading, error } = useProducts();
+
   return (
     <div className="app-container">
       <Sidebar />
@@ -22,6 +25,10 @@ function App() {
       <div className="main-content">
         <Header />
 
+        {error && <p className="notice error">Could not load data: {error}</p>}
+        {loading ? (
+          <p className="notice">Loading inventory. The server can take a minute to wake up</p>
+        ) : (
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/products" element={<Products />} />
@@ -31,6 +38,7 @@ function App() {
           <Route path="/reports" element={<Reports />} />
           <Route path="/settings" element={<Settings />} />
         </Routes>
+        )}
       </div>
     </div>
   );

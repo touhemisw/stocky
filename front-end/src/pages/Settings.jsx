@@ -10,10 +10,13 @@ import {
 } from "lucide-react";
 
 function Settings() {
-  const [settings, setSettings] = useState({
-    storeName: "Stocky Store",
-    currency: "USD",
-    language: "English"
+  const [settings, setSettings] = useState(() => {
+    const defaults = { storeName: "Stocky Store", currency: "USD", language: "English" };
+    try {
+      return { ...defaults, ...JSON.parse(localStorage.getItem("stocky-settings")) };
+    } catch {
+      return defaults;
+    }
   });
 
   const [message, setMessage] = useState("");
@@ -27,7 +30,12 @@ function Settings() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setMessage("Settings updated successfully!");
+    try {
+      localStorage.setItem("stocky-settings", JSON.stringify(settings));
+      setMessage("Settings saved on this device");
+    } catch {
+      setMessage("Settings could not be saved");
+    }
   };
 
   return (

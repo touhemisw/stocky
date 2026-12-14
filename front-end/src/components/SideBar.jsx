@@ -8,18 +8,19 @@ import {
   Truck,
   ShoppingCart,
   BarChart3,
-  Settings
+  Settings,
+  Warehouse
 } from "lucide-react";
 
 function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="logo">
-        <Package size={28} />
+        <Warehouse size={24} />
         <h2>Stocky</h2>
       </div>
 
-      <p className="menu-title">MENU PRINCIPAL</p>
+      <p className="menu-title">Menu</p>
 
       <nav>
         <NavLink to="/" end className="nav-link">
