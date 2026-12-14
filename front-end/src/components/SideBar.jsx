@@ -54,7 +54,6 @@ function Sidebar() {
           </NavLink>
         </div>
       </div>
-      {open && <div className="backdrop" onClick={() => setOpen(false)} />}
     </aside>
   );
 }
