@@ -21,6 +21,11 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 
 const app = express();
 
+app.use((req, res, next) => {
+  console.log("STOCKY CORS CHECK - NEW VERSION");
+  next();
+});
+
 const allowedOrigins = [
   "https://stocky-frontend-ojgz.onrender.com",
 ];
