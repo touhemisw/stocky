@@ -17,16 +17,26 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 }
 
 const app = express();
-const allowedOrigins = (process.env.FRONTEND_URL || "https://stocky-frontend-ojgz.onrender.com/")
-  .split(",").map((origin) => origin.trim()).filter(Boolean);
+
+const cors = require("cors");
+
+const allowedOrigins = [
+  "https://stocky-frontend-ojgz.onrender.com",
+];
 
 app.use(cors({
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error("Origin not allowed by CORS"));
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
   },
-  credentials: true
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
 }));
+
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 app.use("/api", (req, res, next) => {
