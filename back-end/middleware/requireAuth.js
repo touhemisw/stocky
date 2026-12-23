@@ -1,6 +1,17 @@
 
 const jwt = require("jsonwebtoken");
-const { cookieOptions } = require("./cookieOptions");
+
+function cookieOptions() {
+  const production = process.env.NODE_ENV === "production";
+
+  return {
+    httpOnly: true,
+    secure: production,
+    sameSite: production ? "none" : "lax",
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  };
+}
 
 function requireAuth(req, res, next) {
   const token = req.cookies?.stocky_token;
@@ -34,10 +45,8 @@ function requireAuth(req, res, next) {
     console.error("JWT ERROR:", error.name, error.message);
 
     res.clearCookie("stocky_token", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-      path: "/"
+      ...cookieOptions(),
+      maxAge: undefined
     });
 
     return res.status(401).json({
@@ -47,4 +56,4 @@ function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { requireAuth };
+module.exports = { requireAuth, cookieOptions };
