@@ -1,126 +1,75 @@
-
 const express = require("express");
 const router = express.Router();
 const db = require("../config/database");
 
-// GET ALL SUPPLIERS
 router.get("/", async (req, res) => {
   try {
-    const result = await db.query(
-      "SELECT * FROM suppliers ORDER BY id"
-    );
-
+    const result = await db.query("SELECT * FROM suppliers WHERE user_id = $1 ORDER BY id", [req.user.id]);
     res.json(result.rows);
   } catch (error) {
-    console.error(error.message);
+    console.error("Fetch suppliers:", error.message);
     res.status(500).json({ message: "Error fetching suppliers" });
   }
 });
 
-// GET SUPPLIER BY ID
 router.get("/:id", async (req, res) => {
   try {
-    const result = await db.query(
-      "SELECT * FROM suppliers WHERE id = $1",
-      [req.params.id]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ message: "Supplier not found" });
-    }
-
+    const result = await db.query("SELECT * FROM suppliers WHERE id = $1 AND user_id = $2", [req.params.id, req.user.id]);
+    if (!result.rows.length) return res.status(404).json({ message: "Supplier not found" });
     res.json(result.rows[0]);
   } catch (error) {
-    console.error(error.message);
+    console.error("Fetch supplier:", error.message);
     res.status(500).json({ message: "Error fetching supplier" });
   }
 });
 
-// ADD SUPPLIER
 router.post("/", async (req, res) => {
   try {
     const { name, email, phone, address } = req.body;
-
-    if (!name || !name.trim()) {
-      return res.status(400).json({
-        message: "Supplier name is required"
-      });
-    }
-
+    const cleanName = String(name || "").trim();
+    if (!cleanName) return res.status(400).json({ message: "Supplier name is required" });
     const result = await db.query(
-      `INSERT INTO suppliers (name, email, phone, address)
-       VALUES ($1, $2, $3, $4)
-       RETURNING *`,
-      [
-        name.trim(),
-        email || null,
-        phone || null,
-        address || null
-      ]
+      `INSERT INTO suppliers (user_id, name, email, phone, address)
+       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+      [req.user.id, cleanName, email || null, phone || null, address || null]
     );
-
     res.status(201).json(result.rows[0]);
   } catch (error) {
-    console.error(error.message);
+    console.error("Add supplier:", error.message);
     res.status(500).json({ message: "Error adding supplier" });
   }
 });
 
-// UPDATE SUPPLIER
 router.put("/:id", async (req, res) => {
   try {
     const { name, email, phone, address } = req.body;
-
-    if (!name || !name.trim()) {
-      return res.status(400).json({
-        message: "Supplier name is required"
-      });
-    }
-
+    const cleanName = String(name || "").trim();
+    if (!cleanName) return res.status(400).json({ message: "Supplier name is required" });
     const result = await db.query(
-      `UPDATE suppliers
-       SET name = $1, email = $2, phone = $3, address = $4
-       WHERE id = $5
-       RETURNING *`,
-      [
-        name.trim(),
-        email || null,
-        phone || null,
-        address || null,
-        req.params.id
-      ]
+      `UPDATE suppliers SET name = $1, email = $2, phone = $3, address = $4
+       WHERE id = $5 AND user_id = $6 RETURNING *`,
+      [cleanName, email || null, phone || null, address || null, req.params.id, req.user.id]
     );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ message: "Supplier not found" });
-    }
-
+    if (!result.rows.length) return res.status(404).json({ message: "Supplier not found" });
     res.json(result.rows[0]);
   } catch (error) {
-    console.error(error.message);
+    console.error("Update supplier:", error.message);
     res.status(500).json({ message: "Error updating supplier" });
   }
 });
 
-// DELETE SUPPLIER
 router.delete("/:id", async (req, res) => {
   try {
     const result = await db.query(
-      "DELETE FROM suppliers WHERE id = $1 RETURNING *",
-      [req.params.id]
+      "DELETE FROM suppliers WHERE id = $1 AND user_id = $2 RETURNING id",
+      [req.params.id, req.user.id]
     );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ message: "Supplier not found" });
-    }
-
+    if (!result.rows.length) return res.status(404).json({ message: "Supplier not found" });
     res.json({ message: "Supplier deleted successfully" });
   } catch (error) {
-    console.error(error.message);
-
-    res.status(500).json({
-      message: "Error deleting supplier"
-    });
+    if (error.code === "23503") return res.status(409).json({ message: "Cannot delete a supplier linked to products." });
+    console.error("Delete supplier:", error.message);
+    res.status(500).json({ message: "Error deleting supplier" });
   }
 });
 

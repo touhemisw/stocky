@@ -32,6 +32,8 @@ import {
   createSale
 } from "../services/saleService";
 
+import { sortBySize } from "../sizes.js";
+
 const ProductContext = createContext(null);
 
 export function ProductProvider({ children }) {
@@ -49,7 +51,14 @@ export function ProductProvider({ children }) {
     ...product,
     category: product.category_name || "",
     supplierId: product.supplier_id ?? product.supplierId ?? null,
-    stock: Number(product.stock),
+    // Sizes and total come from product_sizes on the server.
+    sizes: sortBySize(
+      (product.sizes || []).map((item) => ({
+        size: item.size,
+        stock: Number(item.stock)
+      }))
+    ),
+    totalStock: Number(product.total_stock ?? product.totalStock ?? 0),
     price: Number(product.price)
   });
 
@@ -58,6 +67,8 @@ export function ProductProvider({ children }) {
     ...sale,
     productId: Number(sale.product_id ?? sale.productId),
     productName: sale.product_name ?? sale.productName,
+    sku: sale.product_sku ?? sale.sku ?? "",
+    size: sale.size ?? null,
     unitPrice: Number(sale.unit_price ?? sale.unitPrice),
     quantity: Number(sale.quantity),
     total: Number(sale.total),
@@ -298,22 +309,29 @@ export function ProductProvider({ children }) {
   };
 
   // ADD SALE
-  const addSale = async ({ productId, quantity }) => {
+  const addSale = async ({ productId, size, quantity }) => {
     try {
-      const amount = Number(quantity);
-
       const data = await createSale({
         productId: Number(productId),
-        quantity: amount
+        size,
+        quantity: Number(quantity)
       });
 
       setSales((prev) => [
-        formatSale(data),
+        ...data.sales.map(formatSale).reverse(),
         ...prev
       ]);
 
-      // Refresh products because the backend updates stock
-      await fetchProducts();
+      // The server returns the updated sizes of the sold products.
+      const updates = new Map(data.inventory.map((item) => [item.product_id, item]));
+      setProducts((prev) =>
+        prev.map((product) => {
+          const update = updates.get(product.id);
+          return update
+            ? formatProduct({ ...product, sizes: update.sizes, total_stock: update.total_stock })
+            : product;
+        })
+      );
 
       return {
         success: true,

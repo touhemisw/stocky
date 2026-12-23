@@ -17,7 +17,7 @@ function Reports() {
   );
 
   const lowStock = products.filter(
-    (product) => product.stock <= 10
+    (product) => product.totalStock <= 10
   );
 
   const stats = [
@@ -70,7 +70,7 @@ function Reports() {
             );
 
             const quantity = categoryProducts.reduce(
-              (sum, product) => sum + product.stock,
+              (sum, product) => sum + product.totalStock,
               0
             );
 
@@ -113,10 +113,10 @@ function Reports() {
                   <tr key={product.id}>
                     <td className="product-name">{product.name}</td>
                     <td><span className="sku">{product.sku}</span></td>
-                    <td>{product.stock}</td>
+                    <td>{product.totalStock}</td>
                     <td>
-                      <span className={`status ${stockStatus(product.stock).tone}`}>
-                        {stockStatus(product.stock).label}
+                      <span className={`status ${stockStatus(product.totalStock).tone}`}>
+                        {stockStatus(product.totalStock).label}
                       </span>
                     </td>
                   </tr>

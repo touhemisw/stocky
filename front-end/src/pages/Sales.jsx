@@ -11,17 +11,38 @@ function Sales() {
   const { products, sales, addSale } = useProducts();
 
   const [productId, setProductId] = useState("");
+  const [size, setSize] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
 
   const selectedProduct = products.find(
-    (product) => product.id === Number(productId)
+    (product) => String(product.id) === String(productId)
   );
 
-  const total = selectedProduct
-    ? selectedProduct.price * Number(quantity)
+  const selectedSize = selectedProduct?.sizes.find(
+    (item) => item.size === size
+  );
+  const available = selectedSize?.stock ?? 0;
+  const amount = Number(quantity);
+  const validQuantity = Number.isInteger(amount) && amount >= 1;
+  const exceedsStock = Boolean(selectedSize) && validQuantity && amount > available;
+
+  const total = selectedProduct && validQuantity
+    ? selectedProduct.price * amount
     : 0;
+
+  const canSubmit =
+    Boolean(selectedSize) && available > 0 && validQuantity && !exceedsStock && !submitting;
+
+  const handleProductChange = (value) => {
+    setProductId(value);
+    setQuantity(1);
+    const prod = products.find((p) => p.id === Number(value));
+    const inStockSizes = prod?.sizes.filter((s) => s.stock > 0) || [];
+    setSize(inStockSizes.length === 1 ? inStockSizes[0].size : "");
+  };
 
   const totalRevenue = sales.reduce(
     (sum, sale) => sum + sale.total,
@@ -35,19 +56,24 @@ function Sales() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!canSubmit) return;
 
     setMessage("");
+    setSubmitting(true);
 
     const result = await addSale({
       productId: Number(productId),
-      quantity: Number(quantity)
+      size,
+      quantity: amount
     });
 
+    setSubmitting(false);
     setMessage(result.message);
     setMessageType(result.success ? "success" : "error");
 
     if (result.success) {
       setProductId("");
+      setSize("");
       setQuantity(1);
     }
   };
@@ -92,7 +118,7 @@ function Sales() {
             <select
               required
               value={productId}
-              onChange={(e) => setProductId(e.target.value)}
+              onChange={(e) => handleProductChange(e.target.value)}
             >
               <option value="">Choose a product</option>
 
@@ -100,9 +126,37 @@ function Sales() {
                 <option
                   key={product.id}
                   value={product.id}
-                  disabled={product.stock <= 0}
+                  disabled={product.totalStock <= 0}
                 >
-                  {product.name} — Stock: {product.stock}
+                  {product.name} — Total stock: {product.totalStock}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label>Size</label>
+
+            <select
+              required
+              value={size}
+              disabled={!productId}
+              onChange={(e) => {
+                setSize(e.target.value);
+                setQuantity(1);
+              }}
+            >
+              <option value="">
+                {productId ? "Choose a size" : "Select a product first"}
+              </option>
+
+              {selectedProduct?.sizes.map((item) => (
+                <option
+                  key={item.size}
+                  value={item.size}
+                  disabled={item.stock <= 0}
+                >
+                  {item.size} — {item.stock > 0 ? `${item.stock} in stock` : "Out of stock"}
                 </option>
               ))}
             </select>
@@ -114,11 +168,17 @@ function Sales() {
             <input
               type="number"
               min="1"
-              max={selectedProduct?.stock || undefined}
+              step="1"
+              max={selectedSize ? available : undefined}
               required
+              disabled={!selectedSize}
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
             />
+
+            {exceedsStock && (
+              <p className="field-hint error">Only {available} available in size {size}.</p>
+            )}
           </div>
 
           <div className="sale-total">
@@ -129,10 +189,10 @@ function Sales() {
           <button
             type="submit"
             className="add-button"
-            disabled={!selectedProduct || selectedProduct.stock <= 0}
+            disabled={!canSubmit}
           >
             <Plus size={18} />
-            Confirm Sale
+            {submitting ? "Saving..." : "Confirm Sale"}
           </button>
         </form>
 
@@ -156,6 +216,8 @@ function Sales() {
             <thead>
               <tr>
                 <th>Product</th>
+                <th>SKU</th>
+                <th>Size</th>
                 <th>Quantity</th>
                 <th>Unit Price</th>
                 <th>Total</th>
@@ -170,6 +232,8 @@ function Sales() {
                     <td className="product-name">
                       {sale.productName}
                     </td>
+                    <td>{sale.sku ? <span className="sku">{sale.sku}</span> : "—"}</td>
+                    <td>{sale.size ? <span className="size-tag">{sale.size}</span> : "—"}</td>
                     <td>{sale.quantity}</td>
                     <td>${sale.unitPrice.toFixed(2)}</td>
                     <td>${sale.total.toFixed(2)}</td>
@@ -180,7 +244,7 @@ function Sales() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="5">No sales recorded yet.</td>
+                  <td colSpan="7">No sales recorded yet.</td>
                 </tr>
               )}
             </tbody>

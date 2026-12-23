@@ -2,7 +2,7 @@ import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard, Package, Tags, Truck, ShoppingCart,
-  BarChart3, Settings, Warehouse, Menu, X
+  BarChart3, Settings, Menu, X
 } from "lucide-react";
 
 const links = [
@@ -22,7 +22,7 @@ function Sidebar() {
     
     <aside className={`sidebar ${open ? "open" : ""}`}>
       <div className="logo">
-        <Warehouse size={24} />
+        <Package size={20} />
         <h2>Stocky</h2>
         <button
           type="button"

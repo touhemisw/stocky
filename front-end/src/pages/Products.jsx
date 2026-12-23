@@ -5,7 +5,8 @@ import {
   Plus,
   Search,
   Pencil,
-  Trash2
+  Trash2,
+  Eye
 } from "lucide-react";
 
 import { stockStatus } from "../stockStatus.js";
@@ -13,6 +14,7 @@ import { useProducts } from "../context/productContext.jsx";
 
 import AddProduct from "../forms/AddProduct";
 import EditProduct from "../forms/EditProduct";
+import ProductDetails from "../components/ProductDetails";
 
 function Products() {
   const {
@@ -24,6 +26,7 @@ function Products() {
 
   const [showModal, setShowModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [viewingProduct, setViewingProduct] = useState(null);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -105,7 +108,8 @@ function Products() {
                 <th>Product Name</th>
                 <th>SKU</th>
                 <th>Category</th>
-                <th>Stock</th>
+                <th>Total Stock</th>
+                <th>Sizes</th>
                 <th>Price</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -122,17 +126,45 @@ function Products() {
 
                     <td><span className="sku">{product.sku}</span></td>
                     <td>{product.category}</td>
-                    <td>{product.stock}</td>
+                    <td>{product.totalStock}</td>
+
+                    <td>
+                      {product.sizes.length > 0 ? (
+                        <div className="size-chips compact" aria-label="Sizes">
+                          {product.sizes.map((item) => (
+                            <span
+                              key={item.size}
+                              className={`size-tag ${item.stock <= 0 ? "sold-out" : ""}`}
+                              title={`${item.size}: ${item.stock} in stock`}
+                            >
+                              {item.size}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="muted">No sizes</span>
+                      )}
+                    </td>
+
                     <td>${product.price.toFixed(2)}</td>
 
                     <td>
-                      <span className={`status ${stockStatus(product.stock).tone}`}>
-                        {stockStatus(product.stock).label}
+                      <span className={`status ${stockStatus(product.totalStock).tone}`}>
+                        {stockStatus(product.totalStock).label}
                       </span>
                     </td>
 
                     <td>
                       <div className="action-buttons">
+                        <button
+                          className="edit-btn"
+                          title="View sizes"
+                          aria-label="View sizes"
+                          onClick={() => setViewingProduct(product)}
+                        >
+                          <Eye size={16} />
+                        </button>
+
                         <button
                           className="edit-btn"
                           title="Edit"
@@ -154,7 +186,7 @@ function Products() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="7">
+                  <td colSpan="8">
                     No products found.
                   </td>
                 </tr>
@@ -168,6 +200,13 @@ function Products() {
         <AddProduct
           onClose={() => setShowModal(false)}
           onAdd={addProduct}
+        />
+      )}
+
+      {viewingProduct && (
+        <ProductDetails
+          product={products.find((p) => p.id === viewingProduct.id) || viewingProduct}
+          onClose={() => setViewingProduct(null)}
         />
       )}
 

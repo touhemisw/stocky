@@ -6,8 +6,18 @@ import { useProducts } from "../context/productContext.jsx";
 function Dashboard() {
   const { products, sales } = useProducts();
 
-  const lowStock = products.filter(
-    (product) => product.stock <= 10
+  // Totals come from the sizes of each product (one count per product).
+  const totalInventory = products.reduce(
+    (sum, product) => sum + product.totalStock,
+    0
+  );
+
+  const restockProducts = products.filter(
+    (product) => product.totalStock <= 10
+  );
+  const lowStock = restockProducts.length;
+  const outOfStock = products.filter(
+    (product) => product.totalStock <= 0
   ).length;
 
   const totalRevenue = sales.reduce(
@@ -25,6 +35,10 @@ function Dashboard() {
       value: sales.length
     },
     {
+      title: "Total Inventory",
+      value: totalInventory
+    },
+    {
       title: "Low Stock",
       value: lowStock
     },
@@ -38,7 +52,7 @@ function Dashboard() {
 
   return (
     <main className="dashboard">
-      <div className="stats-grid">
+      <div className="stats-grid stats-grid-5">
         {stats.map((item) => {
 
           return (
@@ -54,23 +68,42 @@ function Dashboard() {
 
       <section className="products-section">
         <div className="section-header">
-          <h2>To restock</h2>
+          <div>
+            <h2>To restock</h2>
+            {outOfStock > 0 && <p>{outOfStock} out of stock</p>}
+          </div>
         </div>
         {lowStock === 0 ? (
           <p className="muted">No product needs restocking</p>
         ) : (
           <ul className="restock">
-            {products
-              .filter((p) => p.stock <= 10)
-              .sort((a, b) => a.stock - b.stock)
+            {[...restockProducts]
+              .sort((a, b) => a.totalStock - b.totalStock)
               .map((p) => (
                 <li key={p.id}>
                   <span className="sku">{p.sku}</span>
-                  <span>{p.name}</span>
-                  <span className={`gauge ${stockStatus(p.stock).tone}`}>
-                    <i style={{ width: `${p.stock * 10}%` }} />
+                  <span>
+                    {p.name}
+                    {p.sizes.some((item) => item.stock <= 5) && (
+                      <span className="restock-sizes">
+                        {p.sizes
+                          .filter((item) => item.stock <= 5)
+                          .map((item) => (
+                            <span
+                              key={item.size}
+                              className={`size-tag ${item.stock <= 0 ? "sold-out" : ""}`}
+                              title={`${item.size}: ${item.stock} left`}
+                            >
+                              {item.size} · {item.stock}
+                            </span>
+                          ))}
+                      </span>
+                    )}
                   </span>
-                  <span>{p.stock} left</span>
+                  <span className={`gauge ${stockStatus(p.totalStock).tone}`}>
+                    <i style={{ width: `${Math.min(p.totalStock * 10, 100)}%` }} />
+                  </span>
+                  <span>{p.totalStock} left</span>
                 </li>
               ))}
           </ul>
@@ -92,7 +125,7 @@ function Dashboard() {
                 <th>Product Name</th>
                 <th>SKU</th>
                 <th>Category</th>
-                <th>Stock</th>
+                <th>Total Stock</th>
                 <th>Price</th>
                 <th>Status</th>
               </tr>
@@ -108,12 +141,12 @@ function Dashboard() {
 
                     <td><span className="sku">{product.sku}</span></td>
                     <td>{product.category}</td>
-                    <td>{product.stock}</td>
+                    <td>{product.totalStock}</td>
                     <td>${Number(product.price).toFixed(2)}</td>
 
                     <td>
-                      <span className={`status ${stockStatus(product.stock).tone}`}>
-                        {stockStatus(product.stock).label}
+                      <span className={`status ${stockStatus(product.totalStock).tone}`}>
+                        {stockStatus(product.totalStock).label}
                       </span>
                     </td>
                   </tr>
